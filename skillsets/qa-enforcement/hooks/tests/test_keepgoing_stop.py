@@ -122,6 +122,19 @@ class KeepGoingTests(unittest.TestCase):
         ):
             self.assertAllowed(self.stop(self.codex(text), "keepgoing-stop.py"))
 
+    def test_astra_rechecks_redundant_permission_without_granting_authority(self):
+        for i, text in enumerate((
+            "NEEDS-OWNER: Approve the already authorized cache cleanup again?",
+            "May I run the already approved checks?",
+        )):
+            result = self.stop(self.codex(text, active=True, session=f"repeat-{i}"), "keepgoing-stop.py")
+            self.assertNudged(result)
+            self.assertIn("same target", result["reason"])
+        for text in ("NEEDS-OWNER: Approve deletion of the only backup?",
+                     "NEEDS-OWNER: Approve a new protected branch push?",
+                     "The cache cleanup was already approved. I completed it."):
+            self.assertAllowed(self.stop(self.codex(text), "keepgoing-stop.py"))
+
     def test_promise_retries_are_capped(self):
         text = "Tests are written.\n\nI'll run the tests next."
         for build in (self.claude, self.codex):

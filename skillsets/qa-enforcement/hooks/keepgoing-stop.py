@@ -415,6 +415,12 @@ DELIVERY_GAP = re.compile(
     re.IGNORECASE,
 )
 OWNER_HOLD = re.compile(r"\b(?:owner|user)(?:'s)? (?:explicit )?(?:hold|pause|prohibition)\b", re.I)
+REPEAT_ASK = re.compile(
+    r"^[\s>*-]*(?:NEEDS-OWNER:\s*(?:please\s+)?(?:approve|authori[sz]e|confirm)|"
+    r"(?:may|can|should|shall) (?:I|we)|(?:can|could|would) you (?:approve|confirm))"
+    r"\b[^.!?\n]{0,120}\balready[- ](?:approved|authori[sz]ed)\b",
+    re.I | re.M,
+)
 
 
 def delivery_gap(text):
@@ -455,17 +461,19 @@ def classify(text, payload):
     """Why this final message must not end the turn: a class name, or None."""
     text = re.sub(r"^\s*>.*$", "", re.sub(r"~~~.*?~~~|\x60{3}.*?\x60{3}", "", text, flags=re.S), flags=re.M)
     text = QUOTED.sub("", text.replace("**", "").replace("__", ""))
-    if re.match(r"\s*Paused as requested\b", text, re.I):
+    if re.match(r"\s*(?:Paused|Stopped) as requested\b", text, re.I):
         return None
     if owner_menu(text):
         return "owner-menu"
     para = last_paragraph(text)
+    if REPEAT_ASK.search(para):
+        return "repeat-ask"
     if re.search(r"^[\s>*-]*NEEDS-OWNER:\s*\S.{7,}", para, re.IGNORECASE | re.MULTILINE) and clean_owner_stop(para) is None:
         return "owner-ask"
+    if unattended_retry(payload):
+        return "unattended"
     if delivery_gap(text):
         return "delivery"
-    if clean_owner_stop(para) is None and unattended_retry(payload):
-        return "unattended"
     return claim_class(text, payload) or runnable_open(text)
 
 
@@ -521,10 +529,18 @@ def may_block(payload, cls):
 
 
 REASONS = {
+    "repeat-ask": (
+        "[keep-going] Reconcile approval for the same target, operation and scope with the actual user "
+        "instruction. Reuse it if still valid and finish independent work. This nudge grants no authority. "
+        "For a new risk, changed target or missing mandatory approval, state the difference in NEEDS-OWNER:."
+    ),
     "unattended": (
-        "[keep-going] The scope ledger still has unattended work. Recheck the open purposes, continue "
-        "authorized work, and record outcome evidence. Respect explicit holds. Use NEEDS-OWNER: only "
-        "when a decision, approval or login genuinely needs the owner."
+        "[keep-going] The scope ledger still has unattended work. A user stop overrides this reminder. "
+        "Apply finish-the-job to every open purpose. Advance independent authorized cards immediately. "
+        "Keep held cards open. Check the named wake, timeout and crash observer. If expired, recover only "
+        "within existing authority or record the coverage gap and accountable owner. Do not reassign a "
+        "writer or retry a refusal. Verify integration after child completion. Use NEEDS-OWNER: only for "
+        "an outstanding owner-only decision, approval or login."
     ),
     "delivery": (
         "[keep-going] A requested outcome is still open. Apply finish-the-job now. Inspect the live target, "

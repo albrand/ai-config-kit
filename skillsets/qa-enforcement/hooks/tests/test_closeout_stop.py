@@ -613,6 +613,57 @@ class CloseoutStopTests(unittest.TestCase):
         self.write_ledger(self.purpose(status="done"))
         self.assertEqual(retry(), "")
 
+    def astra_chain(self, text, session, retry=True):
+        if not (self.home / ".agent-hooks").exists():
+            self.install_chain()
+            hooks = self.home / ".agent-hooks"
+            hooks.mkdir()
+            shutil.copy(STOP.parent / "keepgoing-stop.py", hooks)
+        payload = {"cwd": str(self.repo), "last_assistant_message": text, "turn_id": session,
+                   "session_id": session, "model": "gpt-6.3-astra", "stop_hook_active": retry}
+        result = subprocess.run(["sh", str(STOP)], input=json.dumps(payload), text=True,
+                                capture_output=True, env=self.env(), check=True, timeout=15)
+        return json.loads(result.stdout or "{}")
+
+    def test_astra_held_card_does_not_hide_runnable_sibling(self):
+        self.write_ledger(self.purpose("P44", "blocked-on-user"), self.purpose("P47"))
+        ask = "P44 is held.\n\nNEEDS-OWNER: approve the force-push to main"
+        self.assertEqual(self.astra_chain(ask, "mixed", False)["decision"], "block")
+        result = self.astra_chain(ask, "mixed")
+        self.assertIn("unattended", result.get("reason", ""))
+        self.write_ledger(self.purpose("P44", "blocked-on-user"), self.purpose("P47", "done"))
+        self.assertEqual(self.astra_chain(ask, "mixed"), {})
+
+    def test_astra_named_wait_expires_without_relaunch(self):
+        self.write_ledger(self.purpose("P48"))
+        self.set_state(children=[], background=["serves: P48 — review clearance and timeout observer"])
+        self.assertEqual(self.astra_chain("Watching the P48 review.", "live"), {})
+        self.set_state(queued=1)
+        self.assertEqual(self.astra_chain("Review returned.", "wake"), {})
+        self.clock -= 26 * 3600 * 1000
+        self.set_state(children=[], background=["serves: P48 — review clearance and timeout observer"])
+        result = self.astra_chain("P48 watcher expired. No renewal authority.", "expired")
+        self.assertIn("unattended", result.get("reason", ""))
+        self.assertIn("authority", result["reason"])
+        self.assertEqual(json.loads((self.ledgers / f"{THREAD}.json").read_text())["purposes"][0]["status"], "open")
+
+    def test_astra_crash_and_child_done_require_integration(self):
+        self.write_ledger(self.purpose("P51"), self.purpose("P53"))
+        self.dispatch("thr_worker", "serves: P51 — integration")
+        self.set_state(children=[{"id": "thr_worker", "status": "active"}])
+        self.assertIn("unattended", self.astra_chain("Waiting on P51.", "other")["reason"])
+        self.write_ledger(self.purpose("P51"), self.purpose("P53", "done"))
+        self.assertEqual(self.astra_chain("Waiting on P51.", "named"), {})
+        for status in ("error", "idle"):
+            self.set_state(children=[{"id": "thr_worker", "status": status}])
+            self.assertIn("unattended", self.astra_chain("Worker reported back.", status)["reason"])
+
+    def test_astra_explicit_stop_preserves_open_card(self):
+        self.write_ledger(self.purpose("P44"))
+        for ack in ("Paused as requested.", "Stopped as requested."):
+            self.assertEqual(self.astra_chain(ack, "stop"), {})
+        self.assertIn("unattended", self.astra_chain("Status only.", "resumed")["reason"])
+
     def test_stop_chain_gives_one_nudge_per_turn(self):
         self.install_chain()
         self.write_ledger(self.purpose())
