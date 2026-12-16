@@ -594,6 +594,25 @@ class CloseoutStopTests(unittest.TestCase):
         return subprocess.run(["sh", str(STOP)], input=json.dumps(payload), text=True, capture_output=True,
                               env=self.env(), check=True).stdout
 
+    def test_astra_retry_checks_actual_unattended_work(self):
+        self.install_chain()
+        hooks = self.home / ".agent-hooks"
+        hooks.mkdir()
+        shutil.copy(STOP.parent / "keepgoing-stop.py", hooks)
+        self.write_ledger(self.purpose())
+        def retry():
+            payload = {"cwd": str(self.repo), "last_assistant_message": "Status recorded.",
+                       "session_id": "astra-retry", "model": "gpt-6.3-astra", "stop_hook_active": True}
+            return subprocess.run(["sh", str(STOP)], input=json.dumps(payload), text=True,
+                                  capture_output=True, env=self.env(), check=True).stdout.strip()
+        self.assertIn("unattended", retry())
+        self.set_state(queued=1)
+        self.assertEqual(retry(), "")
+        self.set_state(queued=0)
+        self.assertIn("unattended", retry())
+        self.write_ledger(self.purpose(status="done"))
+        self.assertEqual(retry(), "")
+
     def test_stop_chain_gives_one_nudge_per_turn(self):
         self.install_chain()
         self.write_ledger(self.purpose())

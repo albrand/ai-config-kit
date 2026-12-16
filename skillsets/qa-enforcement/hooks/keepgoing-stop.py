@@ -307,7 +307,9 @@ def runnable_open(text):
     if any(UNFINISHED.search(c) and (SELF_CAUSED.search(c) or not (NAMED_BLOCKER.search(c) or WAITING.search(c)))
            for c in CLAUSE.split(tail)):
         return "unfinished"
-    return "blocked" if BLOCKED.search(tail) and "?" not in tail else None
+    return "blocked" if "?" not in tail and any(
+        BLOCKED.search(s) and not OWNER_HOLD.search(s) for s in sentences(tail)
+    ) else None
 
 
 _closeout = []
@@ -404,13 +406,66 @@ def claim_class(text, payload):
     return None
 
 
+DELIVERY_GAP = re.compile(
+    r"\b(?:installation|deployment|delivery|rollout|shutdown|implementation|verification|validation|"
+    r"requested (?:work|change|outcome)|workflow|fix|patch|release|migration|tests?)\s*[:–—-]?\s+"
+    r"(?:(?:is|are|remains?|still|has|have)\s+)*(?:blocked|incomplete|unfinished|outstanding|"
+    r"not (?:yet )?(?:been )?(?:installed|deployed|delivered|completed|applied|activated|exercised))\b"
+    r"(?!\s+(?:earlier|previously|yesterday|initially|until I\b))",
+    re.IGNORECASE,
+)
+OWNER_HOLD = re.compile(r"\b(?:owner|user)(?:'s)? (?:explicit )?(?:hold|pause|prohibition)\b", re.I)
+
+
+def delivery_gap(text):
+    if clean_owner_stop(last_paragraph(text)) is not None:
+        return False
+    return any(DELIVERY_GAP.search(line) and not OWNER_HOLD.search(line)
+               and not STATE_WAIT.search(line) for line in sentences(text))
+
+
+def unattended_retry(payload):
+    if not (payload.get("stop_hook_active") or payload.get("stopHookActive")):
+        return False
+    thread = os.environ.get("BB_THREAD_ID", "")
+    if not THREAD_ID.fullmatch(thread):
+        return False
+    try:
+        module = closeout()
+        gate = module.load_gate()
+        ledger = gate.read_ledger(thread)
+        if not ledger:
+            return False
+        pending = module.pending_purposes(ledger, turn_key(payload))
+        if not pending:
+            return False
+        ids = [item["id"] for item in pending]
+        state = module.thread_state(thread)
+        if isinstance(state.get("self"), dict):
+            transcript = payload.get("transcript_path") or payload.get("transcriptPath")
+            own = state["self"]
+            own["background"] = list(own.get("background") or []) + module.transcript_background(transcript)
+        result = module.carried_by(state, ids, lambda child: module.child_serves(child, gate.SERVES_P), gate.SERVES_P)
+        return result is not None and any(pid not in result[0] for pid in ids)
+    except Exception:
+        return False
+
+
 def classify(text, payload):
     """Why this final message must not end the turn: a class name, or None."""
+    text = re.sub(r"^\s*>.*$", "", re.sub(r"~~~.*?~~~|\x60{3}.*?\x60{3}", "", text, flags=re.S), flags=re.M)
+    text = QUOTED.sub("", text.replace("**", "").replace("__", ""))
+    if re.match(r"\s*Paused as requested\b", text, re.I):
+        return None
     if owner_menu(text):
         return "owner-menu"
     para = last_paragraph(text)
     if re.search(r"^[\s>*-]*NEEDS-OWNER:\s*\S.{7,}", para, re.IGNORECASE | re.MULTILINE) and clean_owner_stop(para) is None:
         return "owner-ask"
+    if delivery_gap(text):
+        return "delivery"
+    if clean_owner_stop(para) is None and unattended_retry(payload):
+        return "unattended"
     return claim_class(text, payload) or runnable_open(text)
 
 
@@ -466,6 +521,19 @@ def may_block(payload, cls):
 
 
 REASONS = {
+    "unattended": (
+        "[keep-going] The scope ledger still has unattended work. Recheck the open purposes, continue "
+        "authorized work, and record outcome evidence. Respect explicit holds. Use NEEDS-OWNER: only "
+        "when a decision, approval or login genuinely needs the owner."
+    ),
+    "delivery": (
+        "[keep-going] A requested outcome is still open. Apply finish-the-job now. Inspect the live target, "
+        "resolve recoverable blockers, try safe authorized alternatives and finish independent work. "
+        "For capacity limits, measure free space, inspect safe reclaim options and check eligible hosts. "
+        "Respect holds and safety rules. Verify the actual outcome before stopping. For an external wait, "
+        "identify the running watcher and resume condition. Use NEEDS-OWNER: only for a specific decision, "
+        "approval or login only the owner can provide."
+    ),
     "owner-menu": MENU_NUDGE,
     "owner-ask": OWNER_ASK_NUDGE,
     "unserved-wait": (

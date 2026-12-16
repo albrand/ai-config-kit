@@ -11,6 +11,21 @@ For implementing features, shared-contract changes, LLM-backed output changes, a
 
 ## Complete the outcome
 
+Every Astra thread, including solo threads, coordinators, children and resumed
+sessions, must reconcile each requested outcome against live evidence before
+stopping and again after every stop nudge. Keep working within the assigned
+scope until each outcome is complete or has a concrete dependency. A retry
+limit only bounds hook feedback. It never establishes completion.
+
+When a step fails, determine which action the restriction covers. Investigate
+safe remedies and alternate authorized routes, then execute the available work.
+For low disk space, measure the shortfall, check approved reclaimable storage
+and eligible build hosts, and recheck capacity before any build or install.
+Preserve hard limits and ownership. If only a destructive remedy remains,
+identify the exact target, impact and required approval. For outside work,
+confirm a live watcher or scheduled wake and name the resume condition.
+Respect explicit pause and stop requests immediately.
+
 Reread the complete request and accepted revisions. Work through the requested
 outcome, including authorized fixes, checks, delivery, and installation. A patch,
 status message, offer to continue, or list of known failures is not completion.

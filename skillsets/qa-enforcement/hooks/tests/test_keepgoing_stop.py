@@ -97,6 +97,31 @@ class KeepGoingTests(unittest.TestCase):
     def assertAllowed(self, result):
         self.assertNotEqual(result.get("decision"), "block", result)
 
+    def test_astra_incomplete_delivery_survives_retry_and_summary(self):
+        for i, text in enumerate((
+            "**Installation blocked.** Only 16.9 GB is free. The live automation remains unchanged until installation.",
+            "Global shutdown incomplete.\n\nTests passed.",
+            "Implemented locally. Deployment has not been completed.\n\nCommit abc123.",
+            "The fix is not installed yet.\n\nAll checks passed.",
+            "Verification remains incomplete.\n\nSource committed.",
+        )):
+            payload = json.loads(self.codex(text, active=True, session=f"unfinished-{i}"))
+            payload["model"] = "gpt-6.3-astra"
+            self.assertNudged(self.stop(json.dumps(payload)))
+
+    def test_astra_delivery_boundaries(self):
+        for text in (
+            "Installation was blocked earlier. I freed space and verified the live service.",
+            "Source-only as requested. Deployment was out of scope.",
+            "Paused as requested. Installation blocked.",
+            "The fixture says “Installation blocked.”",
+            "> Installation blocked.\n\nThe fix is live.",
+            "Installation blocked.\n\nNEEDS-OWNER: Approve deleting the named backup?",
+            "Installation blocked by the owner hold.",
+            "Deployment pending. I am watching CI run 42.",
+        ):
+            self.assertAllowed(self.stop(self.codex(text), "keepgoing-stop.py"))
+
     def test_promise_retries_are_capped(self):
         text = "Tests are written.\n\nI'll run the tests next."
         for build in (self.claude, self.codex):
