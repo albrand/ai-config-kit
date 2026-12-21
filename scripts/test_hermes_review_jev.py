@@ -36,6 +36,17 @@ def packet(prior_summary="", relation="new"):
 
 
 class HermesReviewJevTest(unittest.TestCase):
+    def test_review_ref_rejects_colon_and_accepts_hash(self):
+        for ref, accepted in (("pr-17:x", False), ("repo#123@abc", True)):
+            value = packet()
+            value["review_ref"] = ref
+            with self.subTest(ref=ref):
+                if accepted:
+                    self.assertEqual(review_jev.validate_packet(value)["review_ref"], ref)
+                else:
+                    with self.assertRaises(ValueError):
+                        review_jev.validate_packet(value)
+
     def test_client_path_prefers_worktree_client(self):
         self.assertEqual(review_jev.client_path(), SCRIPT.with_name("jev.py"))
 
