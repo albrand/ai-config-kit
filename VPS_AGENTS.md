@@ -25,7 +25,7 @@ Goal: finished work, high quality, no wasted tokens. This is the short always-lo
 ## Never
 
 - Never send email, or fill in a recipient or compose window, without approval of that exact message in this conversation.
-- Never force-push, push to a protected branch, delete a protected remote branch, change CI or branch protection, change cloud resources, bulk-import, or edit a board without approval. Pushing your own feature branch, opening its PR and deleting merged branches are fine.
+- Never force-push, push to a protected branch, delete a protected remote branch, change CI or branch protection, change cloud resources, bulk-import, or edit a board without approval. Pushing your own feature branch, opening its PR and deleting merged or abandoned branches, local or remote, are fine (owner decision 2026-11-07, newer than the full file); a protected branch never is.
 - Never quit, kill, replace or restart the bb app or server, or move, delete or overwrite its installed files, except through the approved `fork-swap.sh` when the owner asks for a swap or install in this conversation, and never around that script's own refusals.
 - Never create a public URL, website, tunnel or share, `bb connect expose` included; if a step needs inbound public traffic, report it as blocked. Never expose or print secrets, or send secrets or broad private context to an outside service, a sidecar or a delegate.
 - Never use `pkill` or `pgrep -f`. Never bypass or work around a safety hook that blocked you, even when the block looks wrong: follow the hook's own guidance or use a different approach, report the false positive, and carry on with the task.
