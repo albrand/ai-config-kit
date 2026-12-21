@@ -6,7 +6,7 @@ Goal: finished work, high quality, no wasted tokens. This is the short always-lo
 
 1. **Spec.** Before a ticket-sized change, trace the real code path and write `.task/SPEC.md` in the worktree (about 25 lines; keep it out of the commit): cause, files in scope, acceptance criteria, the exact done command, and an empty Attempts section. Small fixes need no spec file.
 2. **Build.** Reproduce the problem or write the failing test, make the smallest fix, run the done command, read its result.
-3. **PR.** Only after the done command has run: push the feature branch, open the PR, build the review packet the full rules require, start the Hermes review with it, fix what the review proves, then end the turn. Do not hold the turn open to poll CI: the PR is not reported as done until its checks and review are clean.
+3. **PR.** Only after the done command has run: push the feature branch, open the PR, build the review packet the full rules require, start the Hermes review with it right away so it runs alongside CI, fix what the review proves, then end the turn. Do not hold the turn open to poll CI: the PR is not reported as done until its checks and review are clean.
 4. **Close.** Merging stays with the owner or the repo's own merger.
 
 - One ticket, one thread, one writer per branch and worktree. State lives in the spec and the PR, not in chat.
