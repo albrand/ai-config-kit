@@ -7,5 +7,9 @@ class Slug(unittest.TestCase):
         self.assertEqual(slug("Hello World"), "hello-world")
 
 
+    def test_underscores(self):
+        self.assertEqual(slug("hello_world"), "hello-world")
+
+
 if __name__ == "__main__":
     unittest.main()
