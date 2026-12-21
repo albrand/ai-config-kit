@@ -1,6 +1,6 @@
 # Working rules
 
-Goal: finished work, high quality, no wasted tokens. This is the short always-loaded version for the Linux host. The full rules are in `~/.agents/directives/reference/GLOBAL_AGENTS.md`; read a section there only when a task needs its detail. They still apply where this file is silent.
+Goal: finished work, high quality, no wasted tokens. This is the short always-loaded version for the Linux host. The full rules are in `~/.agents/directives/reference/GLOBAL_AGENTS.md`; read a section there only when a task needs its detail. They still apply, with all their conditions, wherever this file is silent or shorter. If the two ever differ, follow the stricter one.
 
 ## How work runs
 
@@ -25,14 +25,14 @@ Goal: finished work, high quality, no wasted tokens. This is the short always-lo
 ## Never
 
 - Never send email, or fill in a recipient or compose window, without approval of that exact message in this conversation.
-- Never force-push, push to a protected branch, delete a protected remote branch, change CI or branch protection, change cloud resources, bulk-import, or edit a board without approval. Pushing your own feature branch, opening its PR and deleting merged or abandoned branches, local or remote, are fine (owner decision 2026-11-07, newer than the full file); a protected branch never is.
-- Never quit, kill, replace or restart the running bb app, and never move, delete or overwrite `/Applications/bb.app`, except through `~/projects/bb-fork-tools/fork-swap.sh` when the owner asks for a swap or an install in the current conversation. Never route around that script's own refusals (hold file, active threads, busy preflight).
+- Never force-push, push to a protected branch, delete a protected remote branch, change CI or branch protection, change cloud resources, bulk-import, or edit a board without approval. Pushing your own feature branch and opening its PR are fine. Deleting a remote branch follows the full rules.
+- Never quit, kill, replace or restart the running bb app, and never move, delete or overwrite `/Applications/bb.app`, except through `~/projects/bb-fork-tools/fork-swap.sh` when Alexandre asks for a swap or an install in the current conversation. Never route around that script's own refusals (hold file, active threads, busy preflight).
 - Never create a public URL, website, tunnel or share, `bb connect expose` included; if a step needs inbound public traffic, report it as blocked. Never expose or print secrets. Never send secrets to anyone, and never send broad private context to any sidecar, delegate or outside service.
 - Never use `pkill` or `pgrep -f`. Never bypass or work around a safety hook that blocked you, even when the block looks wrong: follow the hook's own guidance or use a different approach, report the false positive, and carry on with the task.
 - Never start installs or builds below 20 GB free. Never symlink `node_modules`.
 - Never edit someone else's worktree, or remove one that is dirty, not yours, or has `.keep-worktree`.
 - Never add AI attribution, or feature flags nobody asked for. Never add a dependency in delegated work without approval.
-- Never control a personal browser. When the owner must sign in, open one separate headed Chrome on a temporary agent-only profile. Otherwise use only bb's isolated browser, reuse the instance you own (`browser_instances` first), and close it when done. If input reaches anything but your page, stop all browser input.
+- Never control a personal browser. When Alexandre must sign in, read and follow the full rules' visible manual login section first. Otherwise use only bb's isolated browser, reuse the instance you own (`browser_instances` first), and close it when done. Before any input, apply the full rules' quarantine and isolation checks. If input reaches anything but your page, stop all browser input.
 
 Security work stays defensive and authorized. For auth, secrets, crypto, migrations or releases, get an independent review before calling it done.
 
