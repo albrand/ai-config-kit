@@ -18,6 +18,7 @@ Core files:
 - `UX_DESIGN_AGENT_IMPORT_PROMPT.md`: paste-ready prompt for importing the UX Design Agent skillset into Codex and Claude Code.
 - `FRAMEWORK_MANIFEST.md`: required file inventory, load profiles, and readiness checks.
 - `GLOBAL_AGENTS.md`: global collaboration and execution baseline.
+- `VPS_AGENTS.md`: short always-loaded version of `GLOBAL_AGENTS.md` for the Linux host.
 - `OPERATING_MODEL.md`: full task lifecycle and source-of-truth rules.
 - `DIRECTIVE_CHALLENGE_AND_CAUSAL_INFERENCE.md`: rationale, examples, and gains
   for challenging directives, memories, journals, cached conclusions, and prior

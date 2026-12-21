@@ -249,6 +249,7 @@ question.
 | `AI_BOOTSTRAP.md` | First-read instruction for any AI tool; short enough for custom instructions or project rules. |
 | `FRAMEWORK_MANIFEST.md` | Canonical file inventory, load profiles, harness capability record, source-of-truth contract, readiness matrix, and maintenance checks. |
 | `GLOBAL_AGENTS.md` | Global collaboration and execution baseline for agent behavior. |
+| `VPS_AGENTS.md` | Short always-loaded version of `GLOBAL_AGENTS.md` for the Linux host, which keeps the full file as on-demand reference. |
 | `OPERATING_MODEL.md` | Full lifecycle for intake, discovery, planning, routing, implementation, integration, self-review, validation, and close-out. |
 | `DIRECTIVE_CHALLENGE_AND_CAUSAL_INFERENCE.md` | Discursive rationale, examples, and gains for challenging directives, journals, memories, cached conclusions, and prior patterns as evidence rather than authority. |
 | `SCOPE_DISCIPLINE.md` | Canonical scope-discipline contract: scope record from the original request and accepted revisions, necessary-versus-optional classification, bounded read-only scope-advisor protocol, and continuity across delegation and compaction. |
