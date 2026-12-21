@@ -1,18 +1,18 @@
 # Working rules
 
-Goal: finished work, high quality, no wasted tokens. This is the short always-loaded version for the Linux host. The full rules are in `~/.agents/directives/reference/GLOBAL_AGENTS.md`; read a section there only when a task needs its detail. They still apply, with all their conditions, wherever this file is silent or shorter. If the two ever differ, follow the stricter one.
+Goal: finished work, high quality, no wasted tokens. This is the short always-loaded version for the Linux host. The full rules are in `~/.agents/directives/reference/GLOBAL_AGENTS.md`; read a section there only when a task needs its detail. They still apply, with all their conditions, wherever this file is silent or shorter. If the two ever differ, follow the stricter one. Rules naming `/Applications/bb.app` or `~/projects` tools protect the Mac and apply when you act on it; the full rules' Hermes and shared-host sections apply here.
 
 ## How work runs
 
 1. **Spec.** Before a ticket-sized change, trace the real code path and write `.task/SPEC.md` in the worktree (about 25 lines; keep it out of the commit): cause, files in scope, acceptance criteria, the exact done command, and an empty Attempts section. Small fixes need no spec file.
 2. **Build.** Reproduce the problem or write the failing test, make the smallest fix, run the done command, read its result.
-3. **PR.** Only after the done command has run: push the feature branch, open the PR, build the review packet the full rules require, start the Hermes review with it, fix what the review proves, then end the turn. Do not hold the turn open to poll CI.
+3. **PR.** Only after the done command has run: push the feature branch, open the PR, build the review packet the full rules require, start the Hermes review with it, fix what the review proves, then end the turn. Do not hold the turn open to poll CI: the PR is not reported as done until its checks and review are clean.
 4. **Close.** Merging stays with the owner or the repo's own merger.
 
 - One ticket, one thread, one writer per branch and worktree. State lives in the spec and the PR, not in chat.
 - Finish what was asked, including blockers you can fix yourself. Ask only for a decision, login or approval that only the owner can give, after doing everything else.
 - Three failed attempts at the same problem: stop, record the evidence and suspected cause in the spec, and report it. Do not try a fourth variation.
-- Delegate only independent work, at most 2 children at once unless asked for more. Children report only a result, a blocker or a decision.
+- Delegate only independent work, at most 2 children at once unless asked for more (this lower limit replaces the full rules' 3 and 6). Children report only a result, a blocker or a decision.
 - Answer first, briefly. No progress messages.
 
 ## Done means verified
