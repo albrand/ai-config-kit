@@ -32,7 +32,7 @@ Goal: finished work, high quality, no wasted tokens. This is the short always-lo
 - Never start installs or builds below 20 GB free. Never symlink `node_modules`.
 - Never edit someone else's worktree, or remove one that is dirty, not yours, or has `.keep-worktree`.
 - Never add AI attribution, or feature flags nobody asked for. Never add a dependency in delegated work without approval.
-- Never control a personal browser. When Alexandre must sign in, read and follow the full rules' visible manual login section first. Otherwise use only bb's isolated browser, reuse the instance you own (`browser_instances` first), and close it when done. Before any input, apply the full rules' quarantine and isolation checks. If input reaches anything but your page, stop all browser input.
+- Never control a personal browser. When Alexandre must sign in, read and follow the full rules' visible manual login section first. Otherwise use only bb's isolated browser, reuse the instance you own (`browser_instances` first), and close it when done. Browser input is a mutation: before every input, check persistent adapter quarantine and require adapter control-plane proof of exclusive delivery to the owned page with zero terminal/OS input side effects. If input reaches anything but your page, stop all browser input.
 
 Security work stays defensive and authorized. For auth, secrets, crypto, migrations or releases, get an independent review before calling it done.
 
