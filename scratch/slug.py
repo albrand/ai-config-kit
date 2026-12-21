@@ -1,2 +1,2 @@
 def slug(text):
-    return text.strip().lower().replace(" ", "-")
+    return text.strip().lower().replace("_", " ").replace(" ", "-")
