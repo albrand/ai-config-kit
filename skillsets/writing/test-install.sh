@@ -5,7 +5,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 fail=0
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 (want $2, got $3)"; fail=1; fi; }
 newhome() { h=$(mktemp -d "${TMPDIR:-/tmp}/writing-test.XXXXXX"); mkdir -p "$h/.claude/skills" "$h/.codex/skills"; echo "$h"; }
-installed() { (cd "$1/no-ai-slop" 2>/dev/null && find . -mindepth 1 | sort | tr '\n' ' '); }
+installed() { (cd "$1/no-ai-slop" 2>/dev/null && find . -mindepth 1 | LC_ALL=C sort | tr '\n' ' '); }
 
 # 1. A clean copy installs exactly the three pinned files into each existing home, and skips absent ones.
 H=$(newhome)
