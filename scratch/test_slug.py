@@ -7,5 +7,9 @@ class Slug(unittest.TestCase):
         self.assertEqual(slug("Hello World"), "hello-world")
 
 
+    def test_trims(self):
+        self.assertEqual(slug("  Hello World "), "hello-world")
+
+
 if __name__ == "__main__":
     unittest.main()
