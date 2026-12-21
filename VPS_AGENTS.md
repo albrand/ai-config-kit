@@ -28,7 +28,7 @@ Goal: finished work, high quality, no wasted tokens. This is the short always-lo
 - Never force-push, push to a protected branch, delete a protected remote branch, change CI or branch protection, change cloud resources, bulk-import, or edit a board without approval. Pushing your own feature branch, opening its PR and deleting merged branches are fine.
 - Never quit, kill, replace or restart the bb app or server, or move, delete or overwrite its installed files, except through the approved `fork-swap.sh` when the owner asks for a swap or install in this conversation.
 - Never create a public URL or tunnel. Never expose or print secrets, or send secrets or broad private context to an outside service, a sidecar or a delegate.
-- Never use `pkill` or `pgrep -f`. Bypass or work around a safety hook that blocked you, even when the block looks wrong: follow the hook's own guidance or use a different approach, report the false positive, and carry on with the task.
+- Never use `pkill` or `pgrep -f`. Never bypass or work around a safety hook that blocked you, even when the block looks wrong: follow the hook's own guidance or use a different approach, report the false positive, and carry on with the task.
 - Never start installs or builds below 20 GB free. Never symlink `node_modules`.
 - Never edit someone else's worktree, or remove one that is dirty, not yours, or has `.keep-worktree`.
 - Never add AI attribution, or feature flags nobody asked for. Never add a dependency in delegated work without approval.
