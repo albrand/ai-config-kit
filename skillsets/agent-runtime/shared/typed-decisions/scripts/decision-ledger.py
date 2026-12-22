@@ -340,7 +340,7 @@ def cmd_review_report(a):
             and parse_ts(d["ts"]) >= cutoff]
     calls = {}
     for d in rows:
-        ref = d["ref"].split("#", 1)[0].strip()
+        ref = d["ref"].split(" #", 1)[0].strip()
         calls.setdefault(ref, []).append(d)
     reviews = {}
     latencies = []
@@ -381,11 +381,18 @@ def cmd_resolve_review(a):
     events, _ = read_events()
     decisions, outcomes = index(events)
     prefix = "jev-hermes:" + a.ref + ":"
-    refs = sorted({d.get("ref", "").split("#", 1)[0] for d in decisions.values()
-                   if d.get("source") == "system-one" and d.get("ref", "").startswith(prefix)})
+    def belongs_to_review(decision):
+        if decision.get("source") != "system-one":
+            return False
+        call_part = decision.get("ref", "").split(" #", 1)[0]
+        if not call_part.startswith(prefix):
+            return False
+        return re.fullmatch(r"c[0-9]+", call_part[len(prefix):]) is not None
+    refs = sorted({d.get("ref", "").split(" #", 1)[0] for d in decisions.values()
+                   if belongs_to_review(d)})
     finding_marker = f"#f{a.finding}_" if a.finding else ""
     unresolved = [d for d in decisions.values() if d.get("source") == "system-one"
-                  and d.get("ref", "").startswith(prefix)
+                  and belongs_to_review(d)
                   and (not finding_marker or finding_marker in d.get("ref", ""))
                   and d["id"] not in outcomes]
     if not unresolved:
