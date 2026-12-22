@@ -1,3 +1,5 @@
+import argparse
+import importlib.util
 import json
 import os
 import subprocess
@@ -5,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 LEDGER = Path(__file__).resolve().parents[1] / "skillsets/agent-runtime/shared/typed-decisions/scripts/decision-ledger.py"
@@ -38,6 +41,32 @@ class JevReviewLedgerReportTest(unittest.TestCase):
             outcome_ids = [event["id"] for event in events if event["type"] == "outcome"]
             decision_ids = [event["id"] for event in events if event["type"] == "decision"]
             self.assertEqual(outcome_ids, decision_ids[:1])
+
+    def test_refs_written_by_jev_report_and_resolve_per_review(self):
+        spec = importlib.util.spec_from_file_location("jev", LEDGER.with_name("jev.py"))
+        jev = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(jev)
+        question = {"type": "noul", "question": "synthetic"}
+        for qids in (("f1_F1",), ("f1_F1", "f1_F2")):
+            with self.subTest(questions=len(qids)), tempfile.TemporaryDirectory() as directory:
+                ledger = Path(directory) / "decisions.jsonl"
+                with mock.patch.dict(os.environ, {"DECISION_LEDGER": str(ledger)}):
+                    for review in ("repo#1@a-r1", "repo#2@b-r1"):
+                        args = argparse.Namespace(point="synthetic-point", ref=f"jev-hermes:{review}:c01",
+                                                  peer_answer=[(qid, "yes") for qid in qids])
+                        answers = {qid: {"answer": "yes", "p_yes": 0.9, "tier": "high"} for qid in qids}
+                        jev.record(args, {qid: question for qid in qids}, "synthetic", answers, 1, None, None)
+                        for written in answers.values():
+                            self.assertNotIn("refused", written["ledger"])
+                    report = self.run_ledger(None, "review-report", "--days", "30")
+                    result = self.run_ledger(None, "resolve-review", "--ref", "repo#1@a-r1",
+                                             "--outcome", "held", "--evidence", "synthetic")
+                self.assertIn("Jev Hermes reviews: 2", report.stdout)
+                self.assertIn(f"resolved {len(qids)} Jev decision(s)", result.stdout, result.stderr)
+                events = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()]
+                resolved = {event["id"] for event in events if event["type"] == "outcome"}
+                named = {event["id"] for event in events if event["type"] == "decision" and "repo#1@a-r1" in event["ref"]}
+                self.assertEqual(resolved, named)
 
     def test_review_report_and_outcome_resolution(self):
         with tempfile.TemporaryDirectory() as directory:
