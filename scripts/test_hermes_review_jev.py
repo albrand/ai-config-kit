@@ -44,7 +44,7 @@ class HermesReviewJevTest(unittest.TestCase):
                 if accepted:
                     self.assertEqual(review_jev.validate_packet(value)["review_ref"], ref)
                 else:
-                    with self.assertRaises(ValueError):
+                    with self.assertRaisesRegex(ValueError, "no ':'"):
                         review_jev.validate_packet(value)
 
     def test_client_path_prefers_worktree_client(self):

@@ -46,7 +46,7 @@ def validate_packet(packet):
         raise ValueError("review packet has unexpected fields")
     review_ref = packet["review_ref"]
     if not isinstance(review_ref, str) or not re.fullmatch(r"[A-Za-z0-9._@#/-]{1,120}", review_ref):
-        raise ValueError("review ref has an invalid shape")
+        raise ValueError("review ref may hold only letters, digits and . _ @ # / - (no ':'), up to 120 characters")
     if packet["hermes_verdict"] not in {"accept", "revise", "reject"}:
         raise ValueError("Hermes verdict must be accept, revise, or reject")
     if not isinstance(packet["sensitive_context"], bool):

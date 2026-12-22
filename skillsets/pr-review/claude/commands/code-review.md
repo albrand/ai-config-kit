@@ -111,7 +111,8 @@ The Hermes finding labels stay local to the helper for comparison; Jev receives
 only the finding text, prior text, rules, and path labels.
 Make `review_ref` unique to this `bb fleet validate` invocation, including the
 PR, head SHA, and round identifier, so re-reviews have separate timing and
-spend measurements.
+spend measurements: for example `repo#123@<sha>-r1`. A `:` is refused, because
+it separates the review from the call number.
 
 Run `python3 ~/.agents/skills/typed-decisions/scripts/hermes-review-jev.py judge packet.json`.
 The helper records each answer as `system-one` with a findable ref and peer

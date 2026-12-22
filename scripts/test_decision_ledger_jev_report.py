@@ -29,7 +29,7 @@ class JevReviewLedgerReportTest(unittest.TestCase):
             ledger = Path(directory) / "decisions.jsonl"
             env = {**os.environ, "DECISION_LEDGER": str(ledger)}
             common = ["record", "--source", "system-one", "--tier", "high", "--measurement", "synthetic", "--latency-ms", "1", "--batch", "1"]
-            for ref, point in (("pr-17:c01", "base-finding"), ("pr-17:x:c01", "other-finding")):
+            for ref, point in (("pr-17:c01 #f1_F1", "base-finding"), ("pr-17:x:c01 #f1_F1", "other-finding")):
                 result = self.run_ledger(env, *common, "--point", point, "--answer", "yes", "--agreement", "agreed", "--ref", f"jev-hermes:{ref}")
                 self.assertEqual(result.returncode, 0, result.stderr)
             result = self.run_ledger(env, "resolve-review", "--ref", "pr-17", "--outcome", "held", "--evidence", "synthetic")
