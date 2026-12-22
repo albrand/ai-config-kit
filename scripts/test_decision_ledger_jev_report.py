@@ -51,7 +51,7 @@ class JevReviewLedgerReportTest(unittest.TestCase):
             with self.subTest(questions=len(qids)), tempfile.TemporaryDirectory() as directory:
                 ledger = Path(directory) / "decisions.jsonl"
                 with mock.patch.dict(os.environ, {"DECISION_LEDGER": str(ledger)}):
-                    for review in ("repo#1@a-r1", "repo#2@b-r1"):
+                    for review in ("repo#1@a", "repo#1@a-r1"):
                         args = argparse.Namespace(point="synthetic-point", ref=f"jev-hermes:{review}:c01",
                                                   peer_answer=[(qid, "yes") for qid in qids])
                         answers = {qid: {"answer": "yes", "p_yes": 0.9, "tier": "high"} for qid in qids}
@@ -59,13 +59,13 @@ class JevReviewLedgerReportTest(unittest.TestCase):
                         for written in answers.values():
                             self.assertNotIn("refused", written["ledger"])
                     report = self.run_ledger(None, "review-report", "--days", "30")
-                    result = self.run_ledger(None, "resolve-review", "--ref", "repo#1@a-r1",
+                    result = self.run_ledger(None, "resolve-review", "--ref", "repo#1@a",
                                              "--outcome", "held", "--evidence", "synthetic")
                 self.assertIn("Jev Hermes reviews: 2", report.stdout)
                 self.assertIn(f"resolved {len(qids)} Jev decision(s)", result.stdout, result.stderr)
                 events = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()]
                 resolved = {event["id"] for event in events if event["type"] == "outcome"}
-                named = {event["id"] for event in events if event["type"] == "decision" and "repo#1@a-r1" in event["ref"]}
+                named = {event["id"] for event in events if event["type"] == "decision" and event["ref"].startswith("jev-hermes:repo#1@a:")}
                 self.assertEqual(resolved, named)
 
     def test_review_report_and_outcome_resolution(self):
