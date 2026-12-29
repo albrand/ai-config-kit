@@ -3,7 +3,10 @@
 These provider-neutral skills keep authorized work moving through its requested
 outcome while preserving security and user-owned decisions. `finish-the-job`
 owns completion, recovery, consumer checks, and distribution;
-`meaningful-tests` owns per-goal evidence and workflow verdicts.
+`meaningful-tests` owns per-goal evidence and workflow verdicts;
+`ticket-delivery` owns priority-queued ticket handling, pre/post investigation,
+user-driven browser walks plus automation, ticket status/report updates, and
+QA-approved promotions.
 
 The standing delivery contract is rendered into all four provider homes. Board
 evidence remains required for conclusions that depend on a configured board or
@@ -15,8 +18,8 @@ Publish only the intended lessons with the existing backup and local-edit
 protection:
 
 ```sh
-node scripts/publish.mjs --check --lesson finish-the-job --lesson meaningful-tests
-node scripts/publish.mjs --lesson finish-the-job --lesson meaningful-tests
+node scripts/publish.mjs --check --lesson finish-the-job --lesson meaningful-tests --lesson ticket-delivery
+node scripts/publish.mjs --lesson finish-the-job --lesson meaningful-tests --lesson ticket-delivery
 ```
 
 Repeat `--lesson` to select multiple lessons. Unknown or missing names refuse

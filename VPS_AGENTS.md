@@ -1,6 +1,6 @@
 # Working rules
 
-Goal: finished work, high quality, no wasted tokens. This is the short always-loaded version for the Linux host. The full rules are in `~/.agents/directives/reference/GLOBAL_AGENTS.md`; read a section there only when a task needs its detail. They still apply, with all their conditions, wherever this file is silent or shorter. If the two ever differ, follow the stricter one. Rules naming `/Applications/bb.app` or `~/projects` tools protect the Mac and apply when you act on it; the full rules' Hermes and shared-host sections apply here.
+Goal: finished work, high quality, no wasted tokens. This is the short always-loaded version for the Linux host. The full rules are in `~/.agents/directives/reference/GLOBAL_AGENTS.md`; read a section there only when a task needs its detail. They still apply, with all their conditions, wherever this file is silent or shorter. If the two ever differ, follow the stricter one unless this file records a newer dated owner decision. Rules naming `/Applications/bb.app` or `~/projects` tools protect the Mac and apply when you act on it; the full rules' Hermes and shared-host sections apply here.
 
 ## How work runs
 
@@ -9,10 +9,11 @@ Goal: finished work, high quality, no wasted tokens. This is the short always-lo
 3. **PR.** Only after the done command has run: push the feature branch, open the PR, build the review packet the full rules require, start the Hermes review with it right away so it runs alongside CI, fix what the review proves, then end the turn. Do not hold the turn open to poll CI: the PR is not reported as done until its checks and review are clean.
 4. **Close.** Merging stays with the owner or the repo's own merger.
 
+- **Any ticket: follow the `ticket-delivery` skill.** Board events queue, never interrupt; highest priority first; investigate before and after; click, type and look like a user, and automate it; report on the ticket; promote once the project's QA owner tested it and said so there, never naively.
 - One ticket, one thread, one writer per branch and worktree. State lives in the spec and the PR, not in chat.
 - Finish what was asked, including blockers you can fix yourself. Ask only for a decision, login or approval that only the owner can give, after doing everything else.
 - Three failed attempts at the same problem: stop, record the evidence and suspected cause in the spec, and report it. Do not try a fourth variation.
-- Delegate only independent work, at most 2 children at once unless asked for more (this lower limit replaces the full rules' 3 and 6). Children report only a result, a blocker or a decision.
+- Delegate only independent parallel slices, as many as the hosts hold (owner decision 2026-12-29, superseding the older 2, 3 and 6 child caps). Children report only a result, a blocker or a decision.
 - Answer first, briefly. No progress messages.
 
 ## Done means verified
@@ -25,7 +26,7 @@ Goal: finished work, high quality, no wasted tokens. This is the short always-lo
 ## Never
 
 - Never send email, or fill in a recipient or compose window, without approval of that exact message in this conversation.
-- Never force-push, push to a protected branch, delete a protected remote branch, change CI or branch protection, change cloud resources, bulk-import, or edit a board without approval. Pushing your own feature branch and opening its PR are fine. Deleting a remote branch follows the full rules.
+- Never force-push, push to a protected branch, delete a protected remote branch, change CI or branch protection, change cloud resources, bulk-import, or edit a board beyond your own ticket without approval (owner decision 2026-12-29: updating your own ticket needs no extra approval). Pushing your own feature branch and opening its PR are fine. Deleting a remote branch follows the full rules.
 - Never quit, kill, replace or restart the running bb app, and never move, delete or overwrite `/Applications/bb.app`, except through `~/projects/bb-fork-tools/fork-swap.sh` when Alexandre asks for a swap or an install in the current conversation. Never route around that script's own refusals (hold file, active threads, busy preflight).
 - Never create a public URL, website, tunnel or share, `bb connect expose` included; if a step needs inbound public traffic, report it as blocked. Never expose or print secrets. Never send secrets to anyone, and never send broad private context to any sidecar, delegate or outside service.
 - Never use `pkill` or `pgrep -f`. Never bypass or work around a safety hook that blocked you, even when the block looks wrong: follow the hook's own guidance or use a different approach, report the false positive, and carry on with the task.

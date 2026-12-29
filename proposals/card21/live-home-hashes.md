@@ -287,12 +287,10 @@ owner edited all four live homes on 2026-10-28 without re-rendering the kit.
 | OpenCode | `95a4a0d9b9a9709ffb9df05558ba4277cd148d9daf559cc2395ef1543e70c5ed` |
 | bb | `b72137f23aaba31ac6fef1843458227968d6829e0d4e09341e6fa55b81bddc5b` |
 
-### Current rendered profile: Gemini routing 2026-11-17 (GEMINI-FLEET-ROUTING)
+### Accepted live profile: Gemini routing 2026-11-17 (GEMINI-FLEET-ROUTING)
 
-Generated with `python3 scripts/render-standing-homes.py`; digests below are the
-output of `shasum -a 256` on the files in `proposals/card21/rendered-homes`.
-Only the bb home changed from the live backport of 2026-10-31, which stays
-installable as the accepted owner live edit of 2026-10-28 above.
+Previously the current rendered profile at `6190db6b`; kept accepted so homes
+installed from that baseline remain upgradable.
 
 | Home | SHA-256 |
 |---|---|
@@ -300,6 +298,20 @@ installable as the accepted owner live edit of 2026-10-28 above.
 | Codex | `26ff0fef76a3a35df9747c9acf3035a537f0701b6318485142f9e77520dd3e48` |
 | OpenCode | `846008495690e33235986a8874a77bba958daf00112cd8a4ae7ee5d9f4856651` |
 | bb | `b63bdb73c26ca1814eca36582266db9d7711d4b1a33139f31c055bf4ea7aad5f` |
+
+### Current rendered profile: ticket-delivery rule 2026-12-29
+
+Generated with `python3 scripts/render-standing-homes.py`; digests below are the
+output of `shasum -a 256` on the files in `proposals/card21/rendered-homes`.
+Only the bb home changed from the 2026-11-17 baseline, which stays installable
+as the accepted profile above.
+
+| Home | SHA-256 |
+|---|---|
+| Claude | `c3f18c447ed62af7b2695491bfa22740795381fb974a54eeb8ce8a58ca18a376` |
+| Codex | `26ff0fef76a3a35df9747c9acf3035a537f0701b6318485142f9e77520dd3e48` |
+| OpenCode | `846008495690e33235986a8874a77bba958daf00112cd8a4ae7ee5d9f4856651` |
+| bb | `f2685c89c0e2f3304e53073602d68931b3513d6e7c30ba5e2d253ecdf9736ffd` |
 
 ### Superseded profile: pre-#46 render at dbf21b72 (history only)
 
